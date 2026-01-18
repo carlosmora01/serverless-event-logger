@@ -1,0 +1,66 @@
+{
+  "name": "serverless-event-logger",
+  "version": "1.0.0",
+  "description": "🚀 Lightweight, zero-dependency structured JSON logger for AWS Lambda. Optimized for observability with automatic context extraction from serverless events.",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "require": "./dist/index.js",
+      "import": "./dist/index.mjs",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc && npm run build:esm",
+    "build:esm": "tsc -p tsconfig.esm.json",
+    "test": "jest",
+    "test:coverage": "jest --coverage",
+    "prepublishOnly": "npm run build && npm test",
+    "lint": "eslint src --ext .ts",
+    "clean": "rm -rf dist"
+  },
+  "keywords": [
+    "logging",
+    "logger",
+    "lambda",
+    "aws",
+    "cloudwatch",
+    "json",
+    "structured-logging",
+    "serverless",
+    "observability"
+  ],
+  "author": "MLHolding",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mlholding/serverless-event-logger.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mlholding/serverless-event-logger/issues"
+  },
+  "homepage": "https://github.com/mlholding/serverless-event-logger#readme",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.12",
+    "@types/node": "^20.11.0",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.1.2",
+    "typescript": "^5.3.3"
+  },
+  "peerDependencies": {
+    "serverless-event-orchestrator": "^1.2.0"
+  },
+  "peerDependenciesMeta": {
+    "serverless-event-orchestrator": {
+      "optional": true
+    }
+  }
+}
