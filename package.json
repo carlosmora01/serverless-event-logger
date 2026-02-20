@@ -1,6 +1,6 @@
 {
   "name": "serverless-event-logger",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "🚀 Lightweight, zero-dependency structured JSON logger for AWS Lambda. Optimized for observability with automatic context extraction from serverless events.",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
@@ -16,8 +16,8 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsc && npm run build:esm",
-    "build:esm": "tsc -p tsconfig.esm.json",
+    "build": "npm run clean && tsc && npm run build:esm",
+    "build:esm": "tsc -p tsconfig.esm.json --outDir dist-esm && node scripts/copy-esm.js",
     "test": "jest",
     "test:coverage": "jest --coverage",
     "prepublishOnly": "npm run build && npm test",
