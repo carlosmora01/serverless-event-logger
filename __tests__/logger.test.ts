@@ -149,6 +149,71 @@ describe('Logger', () => {
     });
   });
 
+  describe('withContext - tenant info', () => {
+    it('should include tenantId and tenantType in log output', () => {
+      const logger = createLogger({ service: 'test' });
+      const mockEvent = {
+        context: {
+          requestId: 'req-123',
+          identity: { userId: 'user-456' },
+          segment: 'private',
+          tenantInfo: {
+            tenantId: 'org_century21',
+            tenantType: 'ORG',
+          },
+        },
+        payload: {
+          httpMethod: 'POST',
+          path: '/properties',
+        },
+      };
+
+      const contextLogger = logger.withContext(mockEvent);
+      contextLogger.info('Property created', { propertyId: 'prop-1' });
+
+      const output = JSON.parse(consoleSpy.mock.calls[0][0]);
+      expect(output.tenantId).toBe('org_century21');
+      expect(output.tenantType).toBe('ORG');
+      expect(output.userId).toBe('user-456');
+      expect(output.segment).toBe('private');
+      expect(output.propertyId).toBe('prop-1');
+    });
+
+    it('should propagate tenantId to child loggers', () => {
+      const logger = createLogger({ service: 'test' });
+      const contextLogger = logger.withContext({
+        context: {
+          tenantInfo: {
+            tenantId: 'org_abc',
+            tenantType: 'ORG',
+          },
+        },
+        payload: {},
+      });
+
+      const childLogger = contextLogger.child({ module: 'DynamoRepository' });
+      childLogger.info('Query executed');
+
+      const output = JSON.parse(consoleSpy.mock.calls[0][0]);
+      expect(output.tenantId).toBe('org_abc');
+      expect(output.module).toBe('DynamoRepository');
+    });
+
+    it('should work without tenantInfo (public routes)', () => {
+      const logger = createLogger({ service: 'test' });
+      const contextLogger = logger.withContext({
+        context: { segment: 'public' },
+        payload: {},
+      });
+
+      contextLogger.info('Public search');
+
+      const output = JSON.parse(consoleSpy.mock.calls[0][0]);
+      expect(output.tenantId).toBeUndefined();
+      expect(output.segment).toBe('public');
+    });
+  });
+
   describe('child logger', () => {
     it('should create child logger with additional fields', () => {
       const logger = createLogger({ service: 'test' });
@@ -174,6 +239,40 @@ describe('Logger', () => {
       const output = JSON.parse(consoleSpy.mock.calls[0][0]);
       expect(output.requestId).toBe('req-123');
       expect(output.module).toBe('validation');
+    });
+  });
+
+  describe('logError', () => {
+    it('should serialize Error objects and log as error level', () => {
+      const logger = createLogger({ service: 'test' });
+      const error = new Error('Database connection failed');
+
+      logger.logError('Failed to save property', error, { propertyId: 'prop-1' });
+
+      expect(consoleErrorSpy).toHaveBeenCalledTimes(1);
+      const output = JSON.parse(consoleErrorSpy.mock.calls[0][0]);
+      expect(output.level).toBe('error');
+      expect(output.message).toBe('Failed to save property');
+      expect(output.error).toBe('Database connection failed');
+      expect(output.name).toBe('Error');
+      expect(output.stack).toBeDefined();
+      expect(output.propertyId).toBe('prop-1');
+    });
+
+    it('should handle string errors', () => {
+      const logger = createLogger({ service: 'test' });
+      logger.logError('Something failed', 'Connection timeout');
+
+      const output = JSON.parse(consoleErrorSpy.mock.calls[0][0]);
+      expect(output.error).toBe('Connection timeout');
+    });
+
+    it('should handle unknown errors', () => {
+      const logger = createLogger({ service: 'test' });
+      logger.logError('Unknown failure', 42);
+
+      const output = JSON.parse(consoleErrorSpy.mock.calls[0][0]);
+      expect(output.error).toBe('42');
     });
   });
 

@@ -27,6 +27,14 @@ export function extractContext(event: NormalizedEventLike): ContextFields {
     context.userId = event.context.identity.userId;
   }
 
+  // Extract tenant info (set by initTenantContext middleware in serverless-event-orchestrator)
+  if (event.context?.tenantInfo?.tenantId) {
+    context.tenantId = event.context.tenantInfo.tenantId;
+  }
+  if (event.context?.tenantInfo?.tenantType) {
+    context.tenantType = event.context.tenantInfo.tenantType as string;
+  }
+
   // Extract segment
   if (event.context?.segment) {
     context.segment = event.context.segment;

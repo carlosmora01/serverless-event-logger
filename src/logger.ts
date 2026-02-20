@@ -8,7 +8,7 @@ import type {
   NormalizedEventLike,
 } from './types';
 import { LOG_LEVELS, DEFAULT_CONFIG, ENV_VARS } from './constants';
-import { redactFields, getTimestamp, formatLogEntry, extractContext } from './utils';
+import { redactFields, getTimestamp, formatLogEntry, extractContext, serializeError } from './utils';
 
 /**
  * Resolves configuration by merging provided config with defaults and environment variables
@@ -90,6 +90,19 @@ export class Logger implements ILogger {
    */
   error(message: string, data?: Record<string, unknown>): void {
     this.log('error', message, data);
+  }
+
+  /**
+   * Convenience method to log an error with automatic serialization.
+   * Combines serializeError() + error() in a single call.
+   *
+   * @param message - Error description
+   * @param err - The caught error (Error, string, or unknown)
+   * @param data - Additional context data
+   */
+  logError(message: string, err: unknown, data?: Record<string, unknown>): void {
+    const serialized = serializeError(err);
+    this.log('error', message, { ...serialized, ...data });
   }
 
   /**

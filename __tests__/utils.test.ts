@@ -53,6 +53,79 @@ describe('extractContext', () => {
   });
 });
 
+describe('extractContext - tenant info', () => {
+  it('should extract tenantId from event.context.tenantInfo', () => {
+    const event = {
+      context: {
+        requestId: 'req-123',
+        identity: { userId: 'user-1' },
+        segment: 'private',
+        tenantInfo: {
+          tenantId: 'org_century21',
+          tenantType: 'ORG',
+        },
+      },
+      payload: {
+        httpMethod: 'GET',
+        path: '/properties',
+      },
+    };
+
+    const context = extractContext(event);
+
+    expect(context.tenantId).toBe('org_century21');
+    expect(context.tenantType).toBe('ORG');
+    expect(context.requestId).toBe('req-123');
+    expect(context.userId).toBe('user-1');
+  });
+
+  it('should extract PERSON tenant type', () => {
+    const event = {
+      context: {
+        tenantInfo: {
+          tenantId: 'person_agent_x',
+          tenantType: 'PERSON',
+        },
+      },
+      payload: {},
+    };
+
+    const context = extractContext(event);
+
+    expect(context.tenantId).toBe('person_agent_x');
+    expect(context.tenantType).toBe('PERSON');
+  });
+
+  it('should not include tenantId when tenantInfo is missing', () => {
+    const event = {
+      context: {
+        requestId: 'req-123',
+        segment: 'public',
+      },
+      payload: {},
+    };
+
+    const context = extractContext(event);
+
+    expect(context.tenantId).toBeUndefined();
+    expect(context.tenantType).toBeUndefined();
+  });
+
+  it('should handle tenantInfo without tenantId gracefully', () => {
+    const event = {
+      context: {
+        tenantInfo: {},
+      },
+      payload: {},
+    };
+
+    const context = extractContext(event);
+
+    expect(context.tenantId).toBeUndefined();
+    expect(context.tenantType).toBeUndefined();
+  });
+});
+
 describe('generateRequestId', () => {
   it('should generate unique request IDs', () => {
     const id1 = generateRequestId();

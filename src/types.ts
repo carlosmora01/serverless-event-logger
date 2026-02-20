@@ -54,6 +54,8 @@ export interface LogEntry {
 export interface ContextFields {
   requestId?: string;
   userId?: string;
+  tenantId?: string;
+  tenantType?: string;
   segment?: string;
   path?: string;
   method?: string;
@@ -99,6 +101,11 @@ export interface EventContext {
   requestId?: string;
   identity?: EventIdentity;
   segment?: string;
+  tenantInfo?: {
+    tenantId?: string;
+    tenantType?: string;
+    [key: string]: unknown;
+  };
   [key: string]: unknown;
 }
 
@@ -138,6 +145,8 @@ export interface ILogger {
   withContext(event: NormalizedEventLike): ILogger;
   /** Create a child logger with additional fixed fields */
   child(fields: Record<string, unknown>): ILogger;
+  /** Convenience method to log an error with automatic serialization */
+  logError(message: string, err: unknown, data?: Record<string, unknown>): void;
   /** Start a timer for measuring operation duration */
   startTimer(label: string): Timer;
 }

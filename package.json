@@ -1,6 +1,6 @@
 {
   "name": "serverless-event-logger",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "🚀 Lightweight, zero-dependency structured JSON logger for AWS Lambda. Optimized for observability with automatic context extraction from serverless events.",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
